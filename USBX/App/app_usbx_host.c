@@ -53,6 +53,13 @@
 __ALIGN_BEGIN static UCHAR ux_host_byte_pool_buffer[UX_HOST_APP_MEM_POOL_SIZE] __ALIGN_END;
 /* USER CODE BEGIN PV */
 
+UX_HOST_CLASS_STORAGE *storage = UX_NULL;
+UX_HOST_CLASS_STORAGE_MEDIA *storageMedia = UX_NULL;
+extern FX_MEDIA  *media;
+volatile uint32_t devConnected = 0;
+volatile uint32_t mediaMounted = 0;
+
+extern HCD_HandleTypeDef hhcd_USB_DRD_FS;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -105,7 +112,11 @@ UINT MX_USBX_Host_Init(VOID)
   }
 
   /* USER CODE BEGIN MX_USBX_Host_Init1 */
-
+  MX_USB_HCD_Init();
+  /* Register all the USB host controllers available in this system. */
+  ux_host_stack_hcd_register(_ux_system_host_hcd_stm32_name, _ux_hcd_stm32_initialize, (ULONG)USB_DRD_FS, (ULONG)&hhcd_USB_DRD_FS);
+  /* Start USB Host */
+  HAL_HCD_Start(&hhcd_USB_DRD_FS); 
   /* USER CODE END MX_USBX_Host_Init1 */
 
   return ret;
@@ -148,7 +159,7 @@ ULONG _ux_utility_time_get(VOID)
   ULONG time_tick = 0U;
 
   /* USER CODE BEGIN _ux_utility_time_get */
-
+  time_tick = HAL_GetTick();
   /* USER CODE END _ux_utility_time_get */
 
   return time_tick;
@@ -176,7 +187,20 @@ UINT ux_host_event_callback(ULONG event, UX_HOST_CLASS *current_class, VOID *cur
     case UX_DEVICE_INSERTION:
 
       /* USER CODE BEGIN UX_DEVICE_INSERTION */
+      /* Get current Storage Class */
+    	 if (current_class->ux_host_class_entry_function == ux_host_class_storage_entry && current_instance != UX_NULL)
+        {
+          if (storage == UX_NULL)
+          {
+            /* Get current Storage Instance */
+            storage = (UX_HOST_CLASS_STORAGE *)current_instance;
+            devConnected=1;
 
+            /* Get the storage media */
+            storageMedia = (UX_HOST_CLASS_STORAGE_MEDIA *)current_class -> ux_host_class_media;
+            storageMedia -> ux_host_class_storage_media_storage = storage;
+          }
+        }
       /* USER CODE END UX_DEVICE_INSERTION */
 
       break;
@@ -200,7 +224,12 @@ UINT ux_host_event_callback(ULONG event, UX_HOST_CLASS *current_class, VOID *cur
     case UX_DEVICE_DISCONNECTION:
 
       /* USER CODE BEGIN UX_DEVICE_DISCONNECTION */
+      devConnected = 0;
+      storage = UX_NULL;
+      storageMedia = UX_NULL;
+      mediaMounted = 0;
 
+      media = NULL;
       /* USER CODE END UX_DEVICE_DISCONNECTION */
 
       break;

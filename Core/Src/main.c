@@ -46,7 +46,17 @@
 HCD_HandleTypeDef hhcd_USB_DRD_FS;
 
 /* USER CODE BEGIN PV */
+UCHAR media_memory_buffer[4096] __attribute__((aligned(32)));
 
+FX_MEDIA usb_disk;
+extern UX_HOST_CLASS_STORAGE *storage;
+extern UX_HOST_CLASS_STORAGE_MEDIA *storageMedia;
+FX_MEDIA  *media;
+extern uint32_t devConnected;
+extern uint32_t mediaMounted;
+
+uint8_t bufferRead[200];
+uint32_t readBackCnt;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -100,6 +110,47 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    ux_system_tasks_run();
+    ux_host_stack_tasks_run();
+    if (devConnected && !mediaMounted && (storageMedia != UX_NULL) && (storage->ux_host_class_storage_state == UX_HOST_CLASS_INSTANCE_LIVE))
+    {
+      UINT status;
+      status = fx_media_open(&usb_disk,
+                              "USB_DISK",
+                              fx_stm32_custom_driver,
+                              storageMedia,
+                              media_memory_buffer,
+                              sizeof(media_memory_buffer));
+      if (status == FX_SUCCESS)
+      {
+        mediaMounted = 1;
+      }
+    }
+    if (mediaMounted)
+    {
+      FX_FILE file;
+      UINT st = fx_file_open(&usb_disk, &file, "test.txt", FX_OPEN_FOR_READ);
+      if (st == FX_SUCCESS)
+      {
+        st = fx_file_read(&file,bufferRead,200,&readBackCnt);
+
+        fx_file_close(&file);
+
+
+      }
+
+      st = fx_file_open(&usb_disk, &file, "test.txt", FX_OPEN_FOR_WRITE);
+      if (st == FX_SUCCESS)
+      {
+
+    	st =  fx_file_seek(&file, 0);
+        st = fx_file_write(&file,"hello",sizeof("hello"));
+
+        fx_file_close(&file);
+
+
+      }
+    }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
