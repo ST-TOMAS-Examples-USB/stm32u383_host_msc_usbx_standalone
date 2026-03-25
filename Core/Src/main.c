@@ -126,31 +126,31 @@ int main(void)
         mediaMounted = 1;
       }
     }
-    if (mediaMounted)
-    {
-      FX_FILE file;
-      UINT st = fx_file_open(&usb_disk, &file, "test.txt", FX_OPEN_FOR_READ);
-      if (st == FX_SUCCESS)
-      {
-        st = fx_file_read(&file,bufferRead,200,&readBackCnt);
-
-        fx_file_close(&file);
-
-
-      }
-
-      st = fx_file_open(&usb_disk, &file, "test.txt", FX_OPEN_FOR_WRITE);
-      if (st == FX_SUCCESS)
-      {
-
-    	st =  fx_file_seek(&file, 0);
-        st = fx_file_write(&file,"hello",sizeof("hello"));
-
-        fx_file_close(&file);
-
-
-      }
-    }
+//    if (mediaMounted)
+//    {
+//      FX_FILE file;
+//      UINT st = fx_file_open(&usb_disk, &file, "test.txt", FX_OPEN_FOR_READ);
+//      if (st == FX_SUCCESS)
+//      {
+//        st = fx_file_read(&file,bufferRead,200,&readBackCnt);
+//
+//        fx_file_close(&file);
+//
+//
+//      }
+//
+//      st = fx_file_open(&usb_disk, &file, "test.txt", FX_OPEN_FOR_WRITE);
+//      if (st == FX_SUCCESS)
+//      {
+//
+//    	st =  fx_file_seek(&file, 0);
+//        st = fx_file_write(&file,"hello",sizeof("hello"));
+//
+//        fx_file_close(&file);
+//
+//
+//      }
+//    }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
