@@ -41,7 +41,7 @@ extern "C" {
 
 /* Exported constants --------------------------------------------------------*/
 #define UX_HOST_APP_MEM_POOL_SIZE       1024*40
-#define USBX_HOST_MEMORY_STACK_SIZE     1024
+#define USBX_HOST_MEMORY_STACK_SIZE     1024*38
 
 /* USER CODE BEGIN EC */
 
